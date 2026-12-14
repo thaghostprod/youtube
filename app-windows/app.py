@@ -148,6 +148,40 @@ def interfaccia():
         mostra("CHECKLIST PRIMA DI PUBBLICARE\n\n" +
                "\n".join(f"☐ {voce}" for voce in CHECKLIST))
 
+    def collega():
+        try:
+            import youtube_upload
+            info = youtube_upload.canale_collegato()
+            mostra(f"Collegato a YouTube ✅\n\nCanale: {info['nome']} ({info['handle']})\n"
+                   f"Iscritti: {info['iscritti']}\n\nOra puoi usare 'Carica video'.")
+        except Exception as errore:
+            messagebox.showerror("Collegamento YouTube", str(errore))
+
+    def carica():
+        from tkinter import filedialog, simpledialog
+        if not stato["idea"]:
+            messagebox.showinfo("YouTube Automation",
+                                "Genera prima un'idea: userò titolo e descrizione.")
+            return
+        percorso = filedialog.askopenfilename(
+            title="Scegli il video da caricare",
+            filetypes=[("Video", "*.mp4 *.mov *.mkv *.webm")])
+        if not percorso:
+            return
+        quando = simpledialog.askstring(
+            "Pubblicazione programmata",
+            "Data/ora UTC facoltativa (es. 2026-12-15T18:00:00Z).\n"
+            "Lascia vuoto per caricare privato subito:")
+        try:
+            import youtube_upload
+            url = youtube_upload.carica_video(
+                percorso, stato["idea"]["titolo"], stato["idea"]["descrizione"],
+                pubblica_il=quando or None)
+            mostra(f"Video caricato ✅\n\n{url}\n\n"
+                   "Controllalo in YouTube Studio e rendilo pubblico quando sei pronto.")
+        except Exception as errore:
+            messagebox.showerror("Caricamento YouTube", str(errore))
+
     barra = tk.Frame(finestra)
     barra.pack(fill="x", padx=10, pady=(0, 10))
     for etichetta, azione in [
@@ -155,8 +189,9 @@ def interfaccia():
         ("💾 Salva idea", salva),
         ("📅 Settimana", settimana),
         ("✅ Checklist", checklist),
+        ("🔌 Collega YouTube", collega),
+        ("⬆ Carica video", carica),
         ("▶ Canale", lambda: webbrowser.open(CANALE)),
-        ("GitHub", lambda: webbrowser.open(REPO)),
     ]:
         tk.Button(barra, text=etichetta, command=azione).pack(side="left", padx=4)
 

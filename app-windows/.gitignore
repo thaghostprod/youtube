@@ -1,0 +1,7 @@
+client_secrets.json
+token.json
+progetti.json
+__pycache__/
+dist/
+build/
+*.spec
